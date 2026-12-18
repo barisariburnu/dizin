@@ -27,11 +27,14 @@ COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 COPY --from=builder /app/node_modules/playwright-core ./node_modules/playwright-core
 COPY --from=builder /app/src/lib/monitoring.cjs ./src/lib/monitoring.cjs
 COPY --from=builder /app/scripts/monitoring-check.mjs ./scripts/monitoring-check.mjs
+COPY scripts/healthcheck.mjs ./scripts/healthcheck.mjs
 COPY --from=builder /app/node_modules/@sentry ./node_modules/@sentry
 COPY entrypoint.sh ./
 RUN mkdir -p /app/db /app/.next/cache && chown nextjs:nodejs /app/db /app/.next/cache
 USER nextjs
 EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+    CMD ["node", "/app/scripts/healthcheck.mjs"]
 CMD ["sh", "entrypoint.sh"]
 
 ARG SOURCE_COMMIT

@@ -10,6 +10,12 @@ Coolify'da Git kaynağı olarak `barisariburnu/dizin`, dal olarak yalnızca `mai
 
 İsteğe bağlı [hata izleme](MONITORING.md) için `SOURCE_COMMIT` derleme argümanı ve çalışma zamanı DSN değeri gerekir.
 
+## Sağlık kontrolü
+
+Coolify'da **Healthcheck → Container command** seçin ve `node /app/scripts/healthcheck.mjs` komutunu etkinleştirin. Aralık 30 saniye, zaman aşımı 5 saniye, başlangıç süresi 40 saniye ve deneme sayısı 3'tür. Dockerfile aynı kontrolü tanımlar. Compose kurulumları bu ayarları imajdan alır.
+
+Komut konteyner içinde `127.0.0.1` üzerinden `GET /api/health` çağrısı yapar. Uygulama katalog tablosunu okuyabiliyorsa boş katalogda da HTTP 200 döner. Veritabanı hatasında HTTP 503 döner. Komut bağlantı, yanıt veya zaman aşımı hatasında 1 koduyla çıkar.
+
 ## Boş kurulum kontrolü
 
 Yeni bir imajın ağ erişimi olmadan başlayabildiğini ve katalogda kayıt bulunmadığını doğrulamak için proje kökünde çalıştırın. Test yalnızca geçici konteynerin kendi dosya sistemine yazar.

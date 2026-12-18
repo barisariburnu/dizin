@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { randomBytes } from "node:crypto";
 
@@ -28,6 +28,16 @@ try {
   }
   assert.equal(response?.status, 200);
   assert.deepEqual(await response.json(), []);
+  const health = await fetch(base + "/api/health");
+  assert.equal(health.status, 200);
+  assert.match(health.headers.get("cache-control"), /no-store/);
+  assert.deepEqual(await health.json(), { status: "ok" });
+  const check = (port) => spawnSync("node", ["/app/scripts/healthcheck.mjs"], {
+    env: { ...process.env, PORT: port },
+    timeout: 5000,
+  });
+  assert.equal(check(port).status, 0, "Healthy server should pass");
+  assert.equal(check("3140").status, 1, "Unreachable server should fail");
   const page = await fetch(base);
   assert.equal(page.status, 200);
   assert.match(await page.text(), /Henüz uygulama yok/);
@@ -37,7 +47,7 @@ try {
     body: "{}",
   });
   assert.equal(unauthorized.status, 403);
-  console.log("PASS: empty catalog, rendered home, protected writes");
+  console.log("PASS: empty catalog, healthcheck, rendered home, protected writes");
 } finally {
   app.kill();
 }

@@ -64,7 +64,7 @@ function useCover(project?: Project) {
         if (!response.ok) throw new Error(result.error);
         setManual(false);
         setCover(result.cover);
-        setMessage("Ekran görüntüsü hazır.");
+        setMessage(result.login ? "Giriş ekranı alındı. Kaydetmeden önce kapağı kontrol edin." : "Ekran görüntüsü hazır.");
       } catch (error) {
         if (!current.signal.aborted)
           setMessage(error instanceof Error ? error.message : "Görüntü alınamadı.");

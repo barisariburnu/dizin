@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminRequest } from "@/lib/admin";
-import { capture } from "@/lib/capture";
+import { capture, CaptureError } from "@/lib/capture";
 
 let capturing = false;
 
@@ -22,14 +22,14 @@ export async function POST(request: NextRequest) {
     );
   capturing = true;
   try {
-    const image = await capture(url, request.signal);
+    const { image, login } = await capture(url, request.signal);
     return NextResponse.json(
-      { cover: "data:image/jpeg;base64," + image.toString("base64") },
+      { cover: "data:image/jpeg;base64," + image.toString("base64"), login },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch {
+  } catch (error) {
     return NextResponse.json(
-      { error: "Görüntü alınamadı. Sayfa erişim izni veya giriş gerektiriyor olabilir." },
+      { error: error instanceof CaptureError ? error.message : "Sayfaya bağlanılamadı. Adresi ve sunucunun erişimini kontrol edin." },
       { status: 422 },
     );
   } finally {

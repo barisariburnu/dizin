@@ -6,6 +6,7 @@ import { randomBytes } from "node:crypto";
 // Run only inside a disposable container. Never connect to the deployment database.
 const port = "3139";
 const base = "http://127.0.0.1:" + port;
+const password = randomBytes(24).toString("hex");
 const app = spawn("sh", ["entrypoint.sh"], {
   stdio: "inherit",
   env: {
@@ -14,7 +15,7 @@ const app = spawn("sh", ["entrypoint.sh"], {
     HOSTNAME: "127.0.0.1",
     PORT: port,
     ADMIN_USERNAME: "admin",
-    ADMIN_PASSWORD: randomBytes(24).toString("hex"),
+    ADMIN_PASSWORD: password,
     SENTRY_DSN: "",
   },
 });
@@ -47,6 +48,34 @@ try {
     body: "{}",
   });
   assert.equal(unauthorized.status, 403);
+  const post = (path, data, cookie = "") => fetch(base + "/api/admin/" + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookie },
+    body: JSON.stringify(data),
+  });
+  const forbidden = await post("capture", { url: base });
+  assert.equal(forbidden.status, 403);
+  const auth = await post("session", { username: "admin", password });
+  assert.equal(auth.status, 200);
+  const cookie = auth.headers.get("set-cookie").split(";")[0];
+  const blocked = await post("capture", { url: base }, cookie);
+  assert.equal(blocked.status, 422);
+  assert.match((await blocked.json()).error, /erişim izni verilmemiş/);
+
+  // Optional network test against a public, unauthenticated login page.
+  if (process.env.CAPTURE_LOGIN_URL) {
+    const shot = await post("capture", { url: process.env.CAPTURE_LOGIN_URL }, cookie);
+    const result = await shot.json();
+    assert.equal(shot.status, 200, result.error);
+    assert.equal(result.login, true);
+    assert.match(result.cover, /^data:image\/jpeg;base64,/);
+    const bytes = Buffer.from(result.cover.split(",")[1], "base64");
+    const { default: sharp } = await import("sharp");
+    const meta = await sharp(bytes).metadata();
+    assert.deepEqual([meta.width, meta.height], [1440, 900]);
+    assert.ok((await sharp(bytes).stats()).entropy > 0.1, "Expected a nonblank page");
+    console.log("PASS: login page, 1440 x 900 JPEG", bytes.length);
+  }
   console.log("PASS: empty catalog, healthcheck, rendered home, protected writes");
 } finally {
   app.kill();

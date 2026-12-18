@@ -4,7 +4,7 @@ Coolify'da Git kaynağı olarak `barisariburnu/dizin`, dal olarak yalnızca `mai
 
 - `/app/db` için yalnızca Dizin'e ait kalıcı bir Docker volume bağlayın. Varsayılan veritabanı `file:/app/db/dizin.db` dosyasıdır.
 - `ADMIN_PASSWORD` değerini Coolify'da yalnızca çalışma zamanında kullanılacak gizli bir değişken olarak tanımlayın. Varsayılan kullanıcı `admin` olur.
-- GitHub push olaylarını Coolify'ın GitHub webhook adresine JSON olarak gönderin. İki tarafta aynı imza anahtarını kullanın ve otomatik dağıtımı etkinleştirin. Önizleme dağıtımlarını kapalı tutun.
+- GitHub App kaynağını seçin ve push ile otomatik dağıtımı etkinleştirin. GitHub App push olaylarını ilettiği için ayrıca manuel webhook eklemeyin. Önizleme dağıtımlarını kapalı tutun.
 - İlk kurulum tabloları oluşturur. Örnek kayıt eklemez. Sonraki dağıtımlar aynı volume üzerinden devam eder.
 - Yeni sürümleri dağıtmadan önce kalıcı verileri yedekleyin. Ayrı bir Compose kurulumu için alternatif tanım `.coolify/compose.yaml` dosyasındadır.
 
@@ -23,4 +23,10 @@ Yeni bir imajın ağ erişimi olmadan başlayabildiğini ve katalogda kayıt bul
 ```sh
 docker build -t dizin-check .
 docker run --rm --network none -i dizin-check node --input-type=module < tests/docker-smoke.mjs
+```
+
+Herkese açık bir giriş sayfasının önizlemesini de doğrulamak için ağ erişimiyle çalıştırın. `CAPTURE_LOGIN_URL` değişkenine giriş formuna yönlenen bir adres verin. Test hedef sitede oturum açmaz ve kataloğa kayıt eklemez.
+
+```sh
+docker run --rm -i -e CAPTURE_LOGIN_URL="$CAPTURE_LOGIN_URL" dizin-check node --input-type=module < tests/docker-smoke.mjs
 ```

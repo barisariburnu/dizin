@@ -33,7 +33,7 @@ node -e "const fs=require('node:fs');fs.mkdirSync('prisma/db',{recursive:true});
 Yayın adresi girilince sunucu Chromium ile sayfanın ilk 1440 × 900 piksellik görünümünü alır. Önizleme **Kaydet** ile SQLite'a yazılır. Adres değişirse otomatik kapak yenilenir. Elle yüklenen kapak korunur. **Ekran görüntüsü al** ile yeniden deneyebilir veya **Görsel yükle** ile en fazla 3 MB ve 25 megapiksel PNG, JPEG ya da WebP seçebilirsiniz. Görseller WebP olarak saklanır. Görsel yoksa bir simge gösterilir.
 
 - Kurulu bir tarayıcıyı kullanmak için `CHROMIUM_PATH` değerine Chromium veya Chrome çalıştırılabilir dosyasının tam yolunu verin.
-- Otomatik önizleme yalnızca yönetici formunda çalışır. Tarayıcı yeni bir oturum açar, kullanıcı çerezlerini veya parolaları taşımaz. Giriş, istemci sertifikası veya etkileşim gerektiren sayfalarda elle görsel yüklemek gerekebilir. Kaydetmeden önce kapakta hassas bilgi bulunmadığını kontrol edin.
+- Otomatik önizleme yalnızca yönetici formunda çalışır. Tarayıcı kullanıcı çerezlerini veya parolaları taşımaz. Sayfa giriş formuna yönlendiriyorsa oturum açmadan görünen giriş ekranı alınır. Yönetim panelinin içini göstermek için hassas bilgileri gizlediğiniz bir görsel yükleyin. Kaydetmeden önce kapağı kontrol edin.
 - Varsayılan olarak yalnızca herkese açık HTTP ve HTTPS hedeflerine standart portlar üzerinden erişilir. Özel ağ adresleri ve özel portlar için sunucu ortamında örneğin `CAPTURE_ALLOWED_HOSTS=portal.kurum.local,rapor.kurum.local:8443` tanımlayıp yeniden başlatın. Yalnızca belirtilen ana bilgisayar ve port ile aynı kökendeki özel ağ isteklerine izin verilir. Yerel geri döngü ve bağlantı yerel adresleri her zaman engellenir.
 - Önizleme, sunucunun DNS ve ağ erişimini kullanır. En fazla 18 saniye, 160 GET isteği ve 25 MB kaynak bütçesi vardır. WebSocket ve servis çalışanı kullanılmaz. Bazı dinamik sayfalar eksik görünebilir. Hata olursa elle yükleyebilir veya varsayılan simgeyle kaydedebilirsiniz.
 
@@ -48,7 +48,9 @@ bun start
 
 Üretim sunucusu Node.js kullanır. HTTPS ve güvenilir ters vekil kullanın. Giriş hız sınırını kurumun erişim katmanında yapılandırın. Veritabanı ve kapaklar birlikte yedeklenir.
 
-Docker Compose ile `MONITORING_SOURCE_REVISION` değerini `git rev-parse HEAD` çıktısına ayarlayın. Konteyner için `DATABASE_URL=file:/app/db/custom.db` gibi kalıcı bir yol kullanın. Yerel geliştirme için kullanılan göreli yolu Compose'a aktarmayın. `./db` dizininin UID 1001 tarafından yazılabildiğini doğrulayın. Ardından `docker compose up --build` çalıştırın. Varsayılan port 2328'dir. Chromium korumalı alanının çalışması için Linux ana bilgisayarında kullanıcı ad alanı desteği gerekir.
+Docker Compose ile `MONITORING_SOURCE_REVISION` değerini `git rev-parse HEAD` çıktısına ayarlayın. Konteyner için `DATABASE_URL=file:/app/db/custom.db` gibi kalıcı bir yol kullanın. Yerel geliştirme için kullanılan göreli yolu Compose'a aktarmayın. `./db` dizininin UID 1001 tarafından yazılabildiğini doğrulayın. Ardından `docker compose up --build` çalıştırın. Varsayılan port 2328'dir.
+
+Docker imajındaki Chromium başlatıcısı, tarayıcının kendi ad alanı koruması yerine Linux Landlock ile dosya erişimini ve seccomp ile ağ soketlerini kısıtlar. Sunucunun bu iki özelliği desteklemesi gerekir. Yalıtım kurulamazsa görüntü alma işlemi durur. Kapsayıcıya ek yetki vermeyin. Docker dışında Chromium'un kendi koruması kullanılır.
 
 [Coolify kurulumu](.coolify/README.md) için Dockerfile ve Dizin'e özel kalıcı bir veri alanı kullanın.
 

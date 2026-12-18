@@ -9,3 +9,12 @@ Coolify'da Git kaynağı olarak `barisariburnu/dizin`, dal olarak yalnızca `mai
 - Yeni sürümleri dağıtmadan önce kalıcı verileri yedekleyin. Ayrı bir Compose kurulumu için alternatif tanım `.coolify/compose.yaml` dosyasındadır.
 
 İsteğe bağlı [hata izleme](MONITORING.md) için `SOURCE_COMMIT` derleme argümanı ve çalışma zamanı DSN değeri gerekir.
+
+## Boş kurulum kontrolü
+
+Yeni bir imajın ağ erişimi olmadan başlayabildiğini ve katalogda kayıt bulunmadığını doğrulamak için proje kökünde çalıştırın. Test yalnızca geçici konteynerin kendi dosya sistemine yazar.
+
+```sh
+docker build -t dizin-check .
+docker run --rm --network none -i dizin-check node --input-type=module < tests/docker-smoke.mjs
+```

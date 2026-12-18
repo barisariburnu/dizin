@@ -3,20 +3,22 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: enterprise-apps
+      args:
+        MONITORING_SOURCE_REVISION: ${MONITORING_SOURCE_REVISION:?Set MONITORING_SOURCE_REVISION to the Git commit SHA}
+    container_name: dizin
     restart: unless-stopped
-    user: "0:0"
     ports:
       - "2328:3000"
     environment:
       - NODE_ENV=production
       - DATABASE_URL=${DATABASE_URL:-file:/app/db/custom.db}
       - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
+      - CAPTURE_ALLOWED_HOSTS=${CAPTURE_ALLOWED_HOSTS:-}
     volumes:
       - ./db:/app/db
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1))"]
       interval: 30s
       timeout: 10s
       retries: 3

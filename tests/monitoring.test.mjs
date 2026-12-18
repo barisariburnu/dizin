@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { getGlobalScope } from '@sentry/node';
 import { createMonitoring, CODES } from '../src/lib/monitoring.cjs';
-const app = 'enterprise-app-portfolio';
+const app = 'dizin';
 const release = app + '@' + 'a'.repeat(40);
 const canary = 'SECRET-canary-password-SQL-SSH-filename';
 const config = { dsn: 'https://public@example.invalid/1', release };
@@ -63,7 +63,7 @@ test('native custom build reads only source commit and fails before docker on in
   const envFile = join(dir, 'build-time.env');
   writeFileSync(docker, '#!/bin/sh\nprintf "%s\\n" "$*" >> "$MONITOR_BUILD_CALLS"\n');
   chmodSync(docker, 0o700);
-  const env = { ...process.env, SOURCE_COMMIT: 'bad', PATH: dir + ':' + process.env.PATH, MONITOR_BUILD_CALLS: log };
+  const env = { ...process.env, SOURCE_COMMIT: 'bad', PATH: dir + delimiter + process.env.PATH, MONITOR_BUILD_CALLS: log };
   try {
     let result = spawnSync('sh', ['.coolify/build.sh', envFile], { env });
     assert.notEqual(result.status, 0);
@@ -78,7 +78,7 @@ test('native custom build reads only source commit and fails before docker on in
 test('late image metadata, production CLI and stable compose image preserve release contract', () => {
   const docker = readFileSync('Dockerfile', 'utf8');
   assert.ok(docker.lastIndexOf('ARG MONITORING_SOURCE_REVISION') > docker.lastIndexOf('bun run build'));
-  assert.match(docker, /SENTRY_RELEASE=enterprise-app-portfolio@\$\{MONITORING_SOURCE_REVISION\}/);
+  assert.match(docker, /SENTRY_RELEASE=dizin@\$\{MONITORING_SOURCE_REVISION\}/);
   assert.match(docker, /org.opencontainers.image.revision/);
   assert.match(docker, /monitoring-check/);
   const compose = readFileSync('.coolify/compose.yaml', 'utf8');

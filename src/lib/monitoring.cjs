@@ -1,7 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- Keep the SDK on Next standalone's traced CommonJS graph.
 const { NodeClient, defaultStackParser, makeNodeTransport } = require('@sentry/node');
 
-const APP = "enterprise-app-portfolio";
+const APP = "dizin";
 const CODES = Object.freeze({
   "UNHANDLED": [
     "runtime",

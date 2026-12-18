@@ -1,12 +1,5 @@
 #!/bin/sh
-set -e
-
-# Ensure db directory exists
+set -eu
 mkdir -p /app/db
-
-# Run migrations to create/update the database schema
-# Pin Prisma CLI to v6 to stay compatible with current schema format
-bunx prisma@6.11.1 db push
-
-# Start the application
-exec bun server.js
+/opt/schema/node_modules/.bin/prisma db push --skip-generate
+exec node server.js

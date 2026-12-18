@@ -7,7 +7,7 @@ cevaba çevrilen beklenmeyen hataları bildirir. Kimlik/validasyon retleri ve
 
 Runtime `SENTRY_DSN` isteğe bağlıdır; boş veya geçersiz DSN izlemeyi kapatır.
 `SENTRY_ENVIRONMENT=production` kullanılır; olay ortamı kodda production ile
-sınırlıdır. `SENTRY_RELEASE=enterprise-app-portfolio@<40 küçük hex Git SHA>` image içine yazılır;
+sınırlıdır. `SENTRY_RELEASE=dizin@<40 küçük hex Git SHA>` image içine yazılır;
 runtime'da değiştirilmemelidir. Auth, DB şeması, giriş scripti ve kalıcı mount'lar
 aynıdır. İzleme arızası API sonucunu değiştirmez.
 
@@ -18,19 +18,14 @@ user, header/cookie, body, SQL, SSH, dosya/içerik/yol, locals, kaynak satırı,
 context ve breadcrumb gönderilmez. Aynı exception nesnesi bir kez bildirilir.
 Tracing, profiling, replay, session ve log entegrasyonları yüklenmez.
 
-Coolify native source commit seçeneği açık olmalıdır. Boş `SOURCE_COMMIT`
-override kaldırılır; custom build command `.coolify/build.sh` olur. Script yalnız
-`SOURCE_COMMIT` alanını `/artifacts/build-time.env` içinden okur; source/eval yoktur.
-Env değişkeni ve yerel Git fallback desteklenir. 40 hex doğrulaması Docker'dan
-öncedir. Geç Docker ARG `MONITORING_SOURCE_REVISION` release ve OCI revision üretir.
-Compose image etiketi `latest` sabittir; tüm mevcut volume ve host mount'ları korunur.
+Dockerfile, Coolify tarafından iletilen `SOURCE_COMMIT` değerini kullanır. Geçerli bir Git SHA yoksa hata gönderilmez. Alternatif Compose kurulumu için `.coolify/build.sh` aynı değeri doğrular.
 
 ## Sentetik kontrol
 
 Gerçek production image/container içinde entrypoint'i çağırmadan çalıştırın:
 
 ```sh
-bun scripts/monitoring-check.mjs
+node scripts/monitoring-check.mjs
 ```
 
 CLI yalnız `SYNTHETIC_CHECK` sabit olayını gönderir. Uygulama, DB, Prisma, SSH,

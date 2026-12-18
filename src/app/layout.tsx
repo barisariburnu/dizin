@@ -1,32 +1,22 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
+import { ThemeProvider } from "next-themes";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
-import { Toaster } from "@/components/ui/toaster";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
-  title: "Enterprise App Portfolio",
-  description: "A centralized portfolio platform for tracking and managing all enterprise applications.",
-  keywords: ["Portfolio", "Applications", "Enterprise", "Project Management"],
-  authors: [{ name: "Enterprise IT" }],
+  title: "Dizin · Kurum uygulamaları",
+  description: "Kurum içinde geliştirilen ve açık kaynaklı uygulamaların kataloğu.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="tr" suppressHydrationWarning>
-      <body
-        className={`${inter.variable} font-sans antialiased bg-background text-foreground`}
-      >
-        {children}
-        <Toaster />
+      <body className={`${GeistSans.variable} font-sans antialiased`}>
+        <ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange>
+          {children}
+          <Toaster position="bottom-right" />
+        </ThemeProvider>
       </body>
     </html>
   );

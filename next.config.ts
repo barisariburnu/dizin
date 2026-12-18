@@ -2,11 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  /* config options here */
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  reactStrictMode: false,
+  devIndicators: false,
+  experimental: { cpus: 2 },
+  serverExternalPackages: ["playwright-core"],
 };
 
 export default nextConfig;

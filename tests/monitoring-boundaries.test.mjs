@@ -7,13 +7,14 @@ import ts from 'typescript';
 import { createMonitoring } from '../src/lib/monitoring.cjs';
 const require = createRequire(import.meta.url);
 const envelopes = [];
-const monitor = createMonitoring({ dsn: 'https://public@example.invalid/1', release: 'enterprise-app-portfolio' + '@' + 'a'.repeat(40), transport: () => ({ send(e) { envelopes.push(e); return Promise.resolve({ statusCode: 200 }); }, flush() { return Promise.resolve(true); } }) });
+const monitor = createMonitoring({ dsn: 'https://public@example.invalid/1', release: 'dizin' + '@' + 'a'.repeat(40), transport: () => ({ send(e) { envelopes.push(e); return Promise.resolve({ statusCode: 200 }); }, flush() { return Promise.resolve(true); } }) });
 function loadRoute(path, dependencies) {
  const source = readFileSync(path, 'utf8');
  const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
  const exports = {};
  const next = require('next/server');
  const loader = name => {
+  if (name === '@/lib/project-input') return loadRoute('src/lib/project-input.ts', { zod: require('zod'), sharp: { default: require('sharp') } });
   if (name === 'next/server') return next;
   if (name === '@/lib/monitoring.cjs') return { reportError: monitor.report };
   if (Object.hasOwn(dependencies, name)) return dependencies[name];

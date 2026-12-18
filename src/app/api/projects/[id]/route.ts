@@ -1,113 +1,85 @@
-import { reportError } from '@/lib/monitoring.cjs'
+import { coverInfo, parseProject } from "@/lib/project-input";
+import { reportError } from "@/lib/monitoring.cjs";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { isAdminRequest } from "@/lib/admin";
 
 // GET - Tek proje getir
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const project = await db.project.findUnique({
+      include: coverInfo,
       where: { id },
     });
 
     if (!project) {
-      return NextResponse.json(
-        { error: "Proje bulunamadı" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Proje bulunamadı" }, { status: 404 });
     }
 
     return NextResponse.json(project);
   } catch (error) {
-    reportError('OP_APP_API_PROJECTS_ID_ROUTE_TS_1', error);
-    return NextResponse.json(
-      { error: "Proje yüklenemedi" },
-      { status: 500 }
-    );
+    reportError("OP_APP_API_PROJECTS_ID_ROUTE_TS_1", error);
+    return NextResponse.json({ error: "Proje yüklenemedi" }, { status: 500 });
   }
 }
 
 // PUT - Proje güncelle
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    if (!isAdminRequest(request)) {
-      return NextResponse.json(
-        { error: "Bu işlem için admin yetkisi gerekli" },
-        { status: 403 }
-      );
+    if (!(await isAdminRequest(request))) {
+      return NextResponse.json({ error: "Bu işlem için admin yetkisi gerekli" }, { status: 403 });
     }
 
     const { id } = await params;
-    const body = await request.json();
-    if (body === null || typeof body !== 'object' || Array.isArray(body)) {
-      return NextResponse.json({ error: 'Geçersiz istek' }, { status: 400 });
-    }
-    const { name, description, githubUrl, liveUrl, status, tags } = body;
-
+    const input = await parseProject(request, true);
+    if (!input.data) return NextResponse.json({ error: input.error }, { status: 400 });
+    const { data, image } = input;
     const existingProject = await db.project.findUnique({
+      include: coverInfo,
       where: { id },
     });
 
     if (!existingProject) {
-      return NextResponse.json(
-        { error: "Proje bulunamadı" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Proje bulunamadı" }, { status: 404 });
     }
 
     const project = await db.project.update({
       where: { id },
+      include: coverInfo,
       data: {
-        name: name || existingProject.name,
-        description: description || existingProject.description,
-        githubUrl: githubUrl !== undefined ? githubUrl || null : existingProject.githubUrl,
-        liveUrl: liveUrl !== undefined ? liveUrl || null : existingProject.liveUrl,
-        status: status || existingProject.status,
-        tags: tags !== undefined ? tags : existingProject.tags,
+        ...data,
+        cover: image
+          ? { upsert: { create: image, update: image } }
+          : image === null && existingProject.cover
+            ? { delete: true }
+            : undefined,
       },
     });
 
     return NextResponse.json(project);
   } catch (error) {
-    reportError('OP_APP_API_PROJECTS_ID_ROUTE_TS_2', error);
-    return NextResponse.json(
-      { error: "Proje güncellenemedi" },
-      { status: 500 }
-    );
+    reportError("OP_APP_API_PROJECTS_ID_ROUTE_TS_2", error);
+    return NextResponse.json({ error: "Proje güncellenemedi" }, { status: 500 });
   }
 }
 
 // DELETE - Proje sil
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    if (!isAdminRequest(request)) {
-      return NextResponse.json(
-        { error: "Bu işlem için admin yetkisi gerekli" },
-        { status: 403 }
-      );
+    if (!(await isAdminRequest(request))) {
+      return NextResponse.json({ error: "Bu işlem için admin yetkisi gerekli" }, { status: 403 });
     }
 
     const { id } = await params;
 
     const existingProject = await db.project.findUnique({
+      include: coverInfo,
       where: { id },
     });
 
     if (!existingProject) {
-      return NextResponse.json(
-        { error: "Proje bulunamadı" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Proje bulunamadı" }, { status: 404 });
     }
 
     await db.project.delete({
@@ -116,10 +88,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    reportError('OP_APP_API_PROJECTS_ID_ROUTE_TS_3', error);
-    return NextResponse.json(
-      { error: "Proje silinemedi" },
-      { status: 500 }
-    );
+    reportError("OP_APP_API_PROJECTS_ID_ROUTE_TS_3", error);
+    return NextResponse.json({ error: "Proje silinemedi" }, { status: 500 });
   }
 }
